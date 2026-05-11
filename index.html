@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lion in the Street</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#B8860B;
+  --gold-light:#D4A520;
+  --gold-pale:#FDF8EC;
+  --ink:#1C1A14;
+  --surface:#FFFFFF;
+  --surface2:#FAFAF7;
+  --surface3:#F4F1E8;
+  --border:#E8E2D0;
+  --border2:#D0C080;
+  --text:#1C1A14;
+  --text2:#5C5540;
+  --text3:#9A9070;
+  --green:#2E7D52;
+  --green-bg:#EDF7F1;
+  --red:#C0392B;
+  --red-bg:#FDF0EE;
+  --amber:#9A6B00;
+  --amber-bg:#FDF8EC;
+  --purple:#5B4DB5;
+  --purple-bg:#F0EEFF;
+  --radius:10px;
+  --radius-lg:16px;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+html{font-size:16px;}
+body{font-family:var(--font-body);background:var(--surface2);color:var(--text);min-height:100vh;padding:0;}
+.wrapper{max-width:1040px;margin:0 auto;padding:0 1.5rem 4rem;}
+
+.header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 0 1.25rem;border-bottom:1px solid var(--border2);margin-bottom:1.75rem;flex-wrap:wrap;gap:10px;}
+.logo{font-family:var(--font-display);font-size:32px;letter-spacing:0.04em;color:var(--gold);line-height:1;}
+.logo-tagline{font-size:11px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;}
+.header-date{font-family:var(--font-mono);font-size:12px;color:var(--text3);}
+
+.sec-label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border2);}
+
+/* PAYDAY HERO */
+.payday-hero{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem 1.5rem;margin-bottom:1.25rem;text-align:center;}
+.payday-inner{max-width:520px;margin:0 auto;}
+.payday-next-label{font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;}
+.payday-date-str{font-size:16px;font-weight:500;color:var(--text2);margin-bottom:1.75rem;}
+
+.timer-ring-wrap{position:relative;width:210px;height:210px;margin:0 auto 1.75rem;}
+.timer-ring-wrap svg{display:block;}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.timer-days{font-family:var(--font-display);font-size:72px;color:var(--gold);line-height:1;letter-spacing:0.02em;}
+.timer-label{font-size:12px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;}
+
+.payday-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem;}
+.pstat{background:var(--surface3);border-radius:var(--radius);padding:1rem;text-align:center;}
+.pstat-label{font-size:11px;color:var(--text3);margin-bottom:5px;}
+.pstat-value{font-family:var(--font-display);font-size:30px;letter-spacing:0.02em;color:var(--text);}
+.pstat-value.green{color:var(--green);}
+.pstat-value.amber{color:var(--amber);}
+.pstat-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+.prog-wrap{background:var(--border);border-radius:4px;height:5px;overflow:hidden;margin-top:8px;}
+.prog-fill{height:100%;border-radius:4px;transition:width 0.5s ease,background 0.3s;}
+
+.disp-input-row{display:flex;align-items:flex-end;justify-content:center;gap:12px;padding-top:1.25rem;border-top:1px solid var(--border);flex-wrap:wrap;}
+.igroup{display:flex;flex-direction:column;gap:4px;}
+.igroup label{font-size:11px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;}
+.prefix-input{display:flex;align-items:center;}
+.pfx{background:var(--surface3);border:1px solid var(--border2);border-right:none;border-radius:var(--radius) 0 0 var(--radius);padding:0 10px;height:38px;display:flex;align-items:center;font-family:var(--font-mono);font-size:14px;color:var(--gold);font-weight:500;}
+input[type=number]{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);font-size:14px;padding:0 10px;height:38px;border-radius:0 var(--radius) var(--radius) 0;outline:none;transition:border-color 0.2s;width:110px;-moz-appearance:textfield;}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input[type=number]:focus{border-color:var(--gold);}
+
+/* WHAT IF */
+.whatif-card{background:var(--gold-pale);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem;}
+.whatif-title{font-size:14px;font-weight:500;color:var(--amber);margin-bottom:0.75rem;display:flex;align-items:center;gap:6px;}
+.whatif-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.whatif-row span{font-size:14px;color:var(--text2);}
+.whatif-result{margin-top:0.85rem;padding:0.85rem 1rem;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:12px;}
+.wi-item{text-align:center;}
+.wi-label{font-size:11px;color:var(--text3);margin-bottom:3px;}
+.wi-val{font-family:var(--font-display);font-size:22px;color:var(--text);}
+.wi-val.green{color:var(--green);}
+.wi-val.red{color:var(--red);}
+.wi-val.amber{color:var(--amber);}
+
+/* POTS */
+.pots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.25rem;}
+@media(max-width:600px){.pots-grid{grid-template-columns:1fr;}.budget-grid{grid-template-columns:1fr;}}
+.pot{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.1rem;}
+.pot-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.pot-tag{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;padding:2px 8px;border-radius:5px;}
+.tag-sav{background:var(--green-bg);color:var(--green);}
+.tag-sh{background:var(--purple-bg);color:var(--purple);}
+.tag-gen{background:var(--amber-bg);color:var(--amber);border:1px solid var(--border2);}
+.pot-label{font-size:11px;color:var(--text3);margin-bottom:3px;}
+.pot-value{font-family:var(--font-display);font-size:26px;letter-spacing:0.02em;margin-bottom:7px;}
+.pot.savings .pot-value{color:var(--green);}
+.pot.shares .pot-value{color:var(--purple);}
+.pot.gen .pot-value{color:var(--gold);}
+.pot-note{font-size:10px;color:var(--text3);font-style:italic;margin-top:4px;}
+.pot-input-wrap{display:flex;align-items:center;}
+.pot-pfx{background:var(--surface3);border:1px solid var(--border);border-right:none;border-radius:6px 0 0 6px;padding:0 8px;height:30px;display:flex;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--gold);}
+.pot-input-wrap input{height:30px;font-size:12px;width:100%;border-radius:0 6px 6px 0;}
+
+/* BUDGET */
+.budget-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;}
+.bsec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.bsec-head{display:flex;align-items:center;justify-content:space-between;padding:0.7rem 1rem;border-bottom:1px solid var(--border);background:var(--surface3);}
+.bsec-title{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);font-weight:500;}
+.bsec-total{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--text);}
+.brow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:6px 1rem;border-bottom:1px solid rgba(0,0,0,0.04);}
+.brow:last-child{border-bottom:none;}
+.brow:hover{background:var(--surface3);}
+.brow-name{font-size:13px;color:var(--text2);}
+.brow-inp{display:flex;align-items:center;}
+.brow-pfx{background:var(--surface3);border:1px solid var(--border);border-right:none;border-radius:5px 0 0 5px;padding:0 6px;height:26px;font-family:var(--font-mono);font-size:11px;color:var(--gold);display:flex;align-items:center;}
+.brow-inp input{height:26px;font-size:12px;width:76px;border-radius:0 5px 5px 0;padding:0 6px;text-align:right;}
+
+/* STACKED BAR */
+.monthbar-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem;}
+.monthbar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.monthbar-heading{font-size:13px;color:var(--text2);}
+.monthbar-pct{font-family:var(--font-display);font-size:24px;color:var(--gold);}
+.stacked{display:flex;height:24px;border-radius:6px;overflow:hidden;gap:1px;background:var(--border);}
+.seg{height:100%;transition:flex 0.4s ease;}
+.seg-labels{display:flex;justify-content:space-between;margin-top:6px;}
+.seg-lbl{font-size:11px;color:var(--text3);font-family:var(--font-mono);}
+
+/* SUMMARY */
+.summary-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem;}
+.sumrow{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px;margin-bottom:1.25rem;}
+.sitem{text-align:center;}
+.sitem-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:3px;}
+.sitem-val{font-family:var(--font-display);font-size:22px;}
+.sitem-val.gold{color:var(--gold);}
+.sitem-val.red{color:var(--red);}
+.sitem-val.green{color:var(--green);}
+.sitem-val.amber{color:var(--amber);}
+.sitem-val.purple{color:var(--purple);}
+.divider{height:1px;background:var(--border);margin:1rem 0;}
+.compare-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(0,0,0,0.05);}
+.compare-row:last-child{border-bottom:none;}
+.compare-label{font-size:13px;color:var(--text2);}
+.compare-vals{display:flex;gap:14px;font-family:var(--font-mono);font-size:12px;}
+.cv-dim{color:var(--text3);}
+.cv-strong{color:var(--text);font-weight:500;}
+.chart-wrap{position:relative;width:100%;height:200px;margin-top:1rem;}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text3);}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+.footer{text-align:center;padding:1.5rem 0 0;font-size:11px;color:var(--text3);border-top:1px solid var(--border);letter-spacing:0.05em;}
+.add-row-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.25rem;}
+.add-row-head{display:flex;align-items:center;justify-content:space-between;padding:0.7rem 1rem;border-bottom:1px solid var(--border);background:var(--surface3);}
+.add-row-title{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);font-weight:500;}
+.add-form{display:flex;align-items:center;gap:8px;padding:10px 1rem;flex-wrap:wrap;}
+.add-form input[type=text]{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:13px;padding:0 10px;height:30px;border-radius:var(--radius);outline:none;transition:border-color 0.2s;width:160px;}
+.add-form input[type=text]:focus{border-color:var(--gold);}
+select.add-select{background:var(--surface);border:1px solid var(--border2);color:var(--text2);font-family:var(--font-body);font-size:12px;padding:0 8px;height:30px;border-radius:var(--radius);outline:none;cursor:pointer;}
+select.add-select:focus{border-color:var(--gold);}
+.add-btn{background:var(--gold);color:#fff;border:none;border-radius:var(--radius);height:30px;padding:0 14px;font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;transition:background 0.15s;}
+.add-btn:hover{background:var(--gold-light);}
+.custom-rows{}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header class="header">
+    <div>
+      <div class="logo">🦁 Lion in the Street</div>
+    </div>
+    <div class="header-date" id="header-date">—</div>
+  </header>
+
+  <!-- PAYDAY TRACKER -->
+  <div class="payday-hero">
+    <div class="payday-inner">
+      <div class="sec-label">Payday tracker</div>
+      <div class="payday-next-label">Next payday</div>
+      <div class="payday-date-str" id="payday-date-str">—</div>
+
+      <div class="timer-ring-wrap">
+        <svg viewBox="0 0 210 210" width="210" height="210" style="display:block;">
+          <circle cx="105" cy="105" r="92" fill="none" stroke="#E8E2D0" stroke-width="10"/>
+          <circle id="ring-circle" cx="105" cy="105" r="92" fill="none" stroke="#B8860B" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578"
+            transform="rotate(-90 105 105)" style="transition:stroke-dashoffset 1s ease;"/>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-days" id="timer-days">—</div>
+          <div class="timer-label">days left</div>
+        </div>
+      </div>
+
+      <div class="payday-stats">
+        <div class="pstat">
+          <div class="pstat-label">Balance now</div>
+          <div class="pstat-value green" id="balance-display">£815</div>
+          <div class="pstat-sub">your actual pocket money</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-label">Daily spend limit</div>
+          <div class="pstat-value amber" id="per-day">£—</div>
+          <div class="pstat-sub">balance ÷ days to payday</div>
+          <div class="prog-wrap"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="disp-input-row">
+        <div class="igroup">
+          <label>Current balance</label>
+          <div class="prefix-input"><span class="pfx">£</span><input type="number" id="actual-input" value="815" min="0" step="1"></div>
+        </div>
+        <div class="igroup">
+          <label>Monthly income</label>
+          <div class="prefix-input"><span class="pfx">£</span><input type="number" id="income-input" value="5230" min="0" step="1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT IF I BUY THIS -->
+  <div class="whatif-card">
+    <div class="whatif-title">🛒 What if I buy this?</div>
+    <div class="whatif-row">
+      <span>If I spend</span>
+      <div class="prefix-input"><span class="pfx">£</span><input type="number" id="wi-amount" value="0" min="0" step="1" style="width:90px;"></div>
+      <span>— what happens to my daily limit?</span>
+    </div>
+    <div class="whatif-result">
+      <div class="wi-item">
+        <div class="wi-label">Balance after</div>
+        <div class="wi-val" id="wi-after-bal">£815</div>
+      </div>
+      <div class="wi-item">
+        <div class="wi-label">New daily limit</div>
+        <div class="wi-val amber" id="wi-new-daily">—</div>
+      </div>
+      <div class="wi-item">
+        <div class="wi-label">Change per day</div>
+        <div class="wi-val" id="wi-diff">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POTS -->
+  <div class="sec-label" style="margin-bottom:0.75rem;">Your pots</div>
+  <div class="pots-grid">
+    <div class="pot savings">
+      <div class="pot-top"><span class="pot-label">Cash savings</span><span class="pot-tag tag-sav">Savings</span></div>
+      <div class="pot-value" id="sav-display">£2,000</div>
+      <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="sav-input" value="2000" min="0" step="1"></div>
+    </div>
+    <div class="pot shares">
+      <div class="pot-top"><span class="pot-label">Investment portfolio</span><span class="pot-tag tag-sh">Shares</span></div>
+      <div class="pot-value" id="sh-display">£1,200</div>
+      <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="sh-input" value="1200" min="0" step="1"></div>
+    </div>
+    <div class="pot gen">
+      <div class="pot-top"><span class="pot-label">Genesis 21:34 · 7yr</span><span class="pot-tag tag-gen">Gen 21:34</span></div>
+      <div class="pot-value" id="gen-display">£4,700</div>
+      <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="gen-input" value="4700" min="0" step="1"></div>
+      <div class="pot-note">Touch-free for 7 years</div>
+    </div>
+  </div>
+
+  <!-- BUDGET SECTIONS -->
+  <div class="sec-label" style="margin-bottom:0.75rem;">Monthly budget</div>
+  <div class="budget-grid">
+    <div class="bsec">
+      <div class="bsec-head"><span class="bsec-title">🔒 Fixed costs</span><span class="bsec-total" id="fixed-total">—</span></div>
+      <div id="fixed-rows"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="bsec">
+        <div class="bsec-head"><span class="bsec-title">🌱 Savings &amp; commitments</span><span class="bsec-total" id="save-total">—</span></div>
+        <div id="save-rows"></div>
+      </div>
+      <div class="bsec">
+        <div class="bsec-head"><span class="bsec-title">🔄 Variable costs</span><span class="bsec-total" id="var-total">—</span></div>
+        <div id="var-rows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM ENTRIES -->
+  <div class="add-row-section">
+    <div class="add-row-head">
+      <span class="add-row-title">➕ Add a cost or commitment</span>
+    </div>
+    <div class="add-form">
+      <input type="text" id="add-name" placeholder="Description e.g. Netflix" maxlength="40">
+      <div class="brow-inp"><span class="brow-pfx">£</span><input type="number" id="add-amount" value="" min="0" step="1" style="width:80px;height:30px;font-size:12px;border-radius:0 5px 5px 0;"></div>
+      <select class="add-select" id="add-category">
+        <option value="fixed">Fixed cost</option>
+        <option value="save">Savings &amp; commitments</option>
+        <option value="var">Variable cost</option>
+      </select>
+      <button class="add-btn" id="add-btn">Add</button>
+    </div>
+    <div id="custom-rows" class="custom-rows"></div>
+  </div>
+
+  <!-- STACKED BAR -->
+  <div class="monthbar-card">
+    <div class="monthbar-top">
+      <div class="monthbar-heading">% of £<span id="income-lbl">5,230</span> monthly income allocated</div>
+      <div class="monthbar-pct" id="alloc-pct">—%</div>
+    </div>
+    <div class="stacked" id="stacked-bar"></div>
+    <div class="seg-labels">
+      <span class="seg-lbl" id="lbl-fixed">Fixed</span>
+      <span class="seg-lbl" id="lbl-save">Savings</span>
+      <span class="seg-lbl" id="lbl-var">Variable</span>
+      <span class="seg-lbl" id="lbl-free">Free</span>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-card">
+    <div class="sec-label">Monthly summary</div>
+    <div class="sumrow">
+      <div class="sitem"><div class="sitem-label">Income</div><div class="sitem-val gold" id="s-income">—</div></div>
+      <div class="sitem"><div class="sitem-label">Fixed out</div><div class="sitem-val red" id="s-fixed">—</div></div>
+      <div class="sitem"><div class="sitem-label">Savings out</div><div class="sitem-val green" id="s-save">—</div></div>
+      <div class="sitem"><div class="sitem-label">Variable out</div><div class="sitem-val amber" id="s-var">—</div></div>
+      <div class="sitem"><div class="sitem-label">Calculated free</div><div class="sitem-val" id="s-remain">—</div></div>
+      <div class="sitem"><div class="sitem-label">Actual balance</div><div class="sitem-val purple" id="s-actual">£815</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="compare-row">
+      <span class="compare-label">Calculated free cash vs actual balance</span>
+      <div class="compare-vals">
+        <span class="cv-dim">Calculated: <span id="cmp-calc">—</span></span>
+        <span class="cv-strong">Actual: <span id="cmp-actual">£815</span></span>
+      </div>
+    </div>
+    <div class="compare-row">
+      <span class="compare-label">Difference (actual − calculated)</span>
+      <span class="cv-strong" id="cmp-diff">—</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="budgetChart" role="img" aria-label="Doughnut chart showing monthly budget allocation across fixed costs, savings, variable costs and free cash">Monthly budget breakdown.</canvas>
+    </div>
+    <div class="legend" id="chart-legend"></div>
+  </div>
+
+  <footer class="footer">Lion in the Street · All values in £ · Euros converted at 0.855 · Updates live as you type</footer>
+</div>
+
+<script>
+const EUR=0.855;
+const fmt=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const fmtRaw=n=>Math.round(n).toLocaleString('en-GB');
+
+const fixedItems=[
+  {name:'Tithe (10% of income)',val:523},
+  {name:'Child support',val:333},
+  {name:'Rent',val:1800},
+  {name:'Internet (€54)',val:Math.round(54*EUR)},
+  {name:'Water (€20)',val:Math.round(20*EUR)},
+  {name:'Gas (€47)',val:Math.round(47*EUR)},
+  {name:'Phone (€15)',val:Math.round(15*EUR)},
+];
+const saveItems=[
+  {name:'Genesis 21:34 (20%/mo)',val:980},
+  {name:'Shares top-up',val:100},
+];
+const varItems=[
+  {name:'Petrol (€250)',val:Math.round(250*EUR)},
+  {name:'Food & drink (€600)',val:Math.round(600*EUR)},
+];
+
+function renderRows(id,items){
+  items.sort((a,b)=>b.val-a.val);
+  const el=document.getElementById(id);
+  el.innerHTML='';
+  items.forEach((item,i)=>{
+    const r=document.createElement('div');
+    r.className='brow';
+    r.innerHTML=`<span class="brow-name">${item.name}</span>
+      <div class="brow-inp"><span class="brow-pfx">£</span>
+      <input type="number" data-group="${id}" data-idx="${i}" value="${item.val}" min="0" step="1"></div>`;
+    el.appendChild(r);
+  });
+}
+
+function rerenderSorted(){
+  ['fixed-rows','save-rows','var-rows'].forEach(id=>{
+    const items=id==='fixed-rows'?fixedItems:id==='save-rows'?saveItems:varItems;
+    const inputs=document.querySelectorAll(`[data-group="${id}"]`);
+    inputs.forEach((inp,i)=>{items[i].val=parseFloat(inp.value)||0;});
+    renderRows(id,items);
+  });
+}
+
+function getNextPayday(){
+  const now=new Date();
+  function lastFri(y,m){
+    const d=new Date(y,m+1,0);
+    d.setDate(d.getDate()-((d.getDay()-5+7)%7));
+    return d;
+  }
+  let d=lastFri(now.getFullYear(),now.getMonth());
+  if(d<=now){
+    const nm=(now.getMonth()+1)%12;
+    const ny=nm===0?now.getFullYear()+1:now.getFullYear();
+    d=lastFri(ny,nm);
+  }
+  return d;
+}
+
+let budgetChart=null;
+
+function recalc(){
+  const income=parseFloat(document.getElementById('income-input').value)||0;
+  const actual=parseFloat(document.getElementById('actual-input').value)||0;
+  document.getElementById('income-lbl').textContent=fmtRaw(income);
+
+  let ft=0,st=0,vt=0;
+  document.querySelectorAll('[data-group="fixed-rows"]').forEach((inp,i)=>{fixedItems[i].val=parseFloat(inp.value)||0;ft+=fixedItems[i].val;});
+  document.querySelectorAll('[data-group="save-rows"]').forEach((inp,i)=>{saveItems[i].val=parseFloat(inp.value)||0;st+=saveItems[i].val;});
+  document.querySelectorAll('[data-group="var-rows"]').forEach((inp,i)=>{varItems[i].val=parseFloat(inp.value)||0;vt+=varItems[i].val;});
+  document.querySelectorAll('[data-group="custom-fixed"]').forEach(inp=>{ft+=parseFloat(inp.value)||0;});
+  document.querySelectorAll('[data-group="custom-save"]').forEach(inp=>{st+=parseFloat(inp.value)||0;});
+  document.querySelectorAll('[data-group="custom-var"]').forEach(inp=>{vt+=parseFloat(inp.value)||0;});
+
+  document.getElementById('fixed-total').textContent=fmt(ft);
+  document.getElementById('save-total').textContent=fmt(st);
+  document.getElementById('var-total').textContent=fmt(vt);
+
+  const calc=income-ft-st-vt;
+  document.getElementById('s-income').textContent=fmt(income);
+  document.getElementById('s-fixed').textContent=fmt(ft);
+  document.getElementById('s-save').textContent=fmt(st);
+  document.getElementById('s-var').textContent=fmt(vt);
+  const remEl=document.getElementById('s-remain');
+  remEl.textContent=fmt(calc);
+  remEl.className='sitem-val '+(calc>=0?'green':'red');
+  document.getElementById('s-actual').textContent=fmt(actual);
+  document.getElementById('cmp-calc').textContent=fmt(calc);
+  document.getElementById('cmp-actual').textContent=fmt(actual);
+  const diff=actual-calc;
+  const diffEl=document.getElementById('cmp-diff');
+  diffEl.textContent=(diff>=0?'+':'')+fmt(diff);
+  diffEl.style.color=diff>=0?'var(--green)':'var(--red)';
+
+  const total=ft+st+vt;
+  const pct=income>0?Math.round(total/income*100):0;
+  document.getElementById('alloc-pct').textContent=pct+'%';
+  const fp=income>0?ft/income*100:0,sp=income>0?st/income*100:0,vp=income>0?vt/income*100:0,rp=Math.max(0,100-fp-sp-vp);
+  document.getElementById('stacked-bar').innerHTML=
+    `<div class="seg" style="flex:${fp};background:#C0392B;"></div>`+
+    `<div class="seg" style="flex:${sp};background:#2E7D52;"></div>`+
+    `<div class="seg" style="flex:${vp};background:#9A6B00;"></div>`+
+    `<div class="seg" style="flex:${rp};background:#E8E2D0;"></div>`;
+  document.getElementById('lbl-fixed').textContent='Fixed '+Math.round(fp)+'%';
+  document.getElementById('lbl-save').textContent='Savings '+Math.round(sp)+'%';
+  document.getElementById('lbl-var').textContent='Variable '+Math.round(vp)+'%';
+  document.getElementById('lbl-free').textContent='Free '+Math.round(rp)+'%';
+
+  updatePayday(actual,income);
+  updateWhatIf(actual);
+  updateChart(ft,st,vt);
+}
+
+function updatePayday(actual,income){
+  const payday=getNextPayday();
+  const now=new Date();
+  const days=Math.ceil((payday-now)/86400000);
+  document.getElementById('timer-days').textContent=days;
+  document.getElementById('payday-date-str').textContent=payday.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const elapsed=now.getDate();
+  const circumference=2*Math.PI*92;
+  const progress=1-(elapsed/daysInMonth);
+  document.getElementById('ring-circle').setAttribute('stroke-dasharray',circumference.toFixed(1));
+  document.getElementById('ring-circle').setAttribute('stroke-dashoffset',(circumference*(1-progress)).toFixed(1));
+
+  const perDay=days>0?actual/days:actual;
+  document.getElementById('per-day').textContent='£'+perDay.toFixed(2);
+  document.getElementById('balance-display').textContent=fmt(actual);
+
+  const usedPct=income>0?Math.min(100,Math.round(((income-actual)/income)*100)):0;
+  const bar=document.getElementById('prog-bar');
+  bar.style.width=usedPct+'%';
+  bar.style.background=usedPct>80?'#C0392B':usedPct>55?'#9A6B00':'#2E7D52';
+}
+
+function updateWhatIf(actual){
+  const spend=parseFloat(document.getElementById('wi-amount').value)||0;
+  const payday=getNextPayday();
+  const now=new Date();
+  const days=Math.ceil((payday-now)/86400000);
+  const afterBal=actual-spend;
+  const newDaily=days>0?afterBal/days:afterBal;
+  const currentDaily=days>0?actual/days:actual;
+  const diff=newDaily-currentDaily;
+
+  const afterEl=document.getElementById('wi-after-bal');
+  afterEl.textContent=fmt(afterBal);
+  afterEl.className='wi-val '+(afterBal>=0?'green':'red');
+  document.getElementById('wi-new-daily').textContent='£'+Math.max(0,newDaily).toFixed(2);
+  const diffEl=document.getElementById('wi-diff');
+  diffEl.textContent=(diff>=0?'+':'')+'£'+diff.toFixed(2)+'/day';
+  diffEl.className='wi-val '+(diff>=0?'green':'red');
+}
+
+function updatePots(){
+  [['sav','sav-display'],['sh','sh-display'],['gen','gen-display']].forEach(([id,disp])=>{
+    document.getElementById(disp).textContent=fmt(parseFloat(document.getElementById(id+'-input').value)||0);
+  });
+}
+
+function updateChart(ft,st,vt){
+  const data=[ft,st,vt];
+  const labels=['Fixed costs','Savings','Variable'];
+  const colors=['#C0392B','#2E7D52','#9A6B00'];
+  if(!budgetChart){
+    const ctx=document.getElementById('budgetChart').getContext('2d');
+    budgetChart=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'64%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.parsed)}}}}});
+  } else {
+    budgetChart.data.datasets[0].data=data;
+    budgetChart.update('none');
+  }
+  document.getElementById('chart-legend').innerHTML=labels.map((l,i)=>`<span class="legend-item"><span class="legend-dot" style="background:${colors[i]}"></span>${l}: ${fmt(data[i])}</span>`).join('');
+}
+
+document.getElementById('header-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+renderRows('fixed-rows',fixedItems);
+renderRows('save-rows',saveItems);
+renderRows('var-rows',varItems);
+recalc();
+updatePots();
+
+let customCount=0;
+document.getElementById('add-btn').addEventListener('click',()=>{
+  const name=document.getElementById('add-name').value.trim();
+  const amount=parseFloat(document.getElementById('add-amount').value)||0;
+  const cat=document.getElementById('add-category').value;
+  if(!name)return;
+  const groupMap={fixed:'custom-fixed',save:'custom-save',var:'custom-var'};
+  const labelMap={fixed:'fixed cost',save:'savings',var:'variable'};
+  const colorMap={fixed:'var(--red-bg)',save:'var(--green-bg)',var:'var(--amber-bg)'};
+  const id='custom-'+(++customCount);
+  const row=document.createElement('div');
+  row.className='brow';
+  row.id='row-'+id;
+  row.style.background=colorMap[cat];
+  row.innerHTML=`<span class="brow-name">${name} <span style="font-size:10px;color:var(--text3);font-style:italic;">(${labelMap[cat]})</span></span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="brow-inp"><span class="brow-pfx">£</span>
+      <input type="number" data-group="${groupMap[cat]}" value="${amount}" min="0" step="1" style="height:26px;font-size:12px;width:76px;border-radius:0 5px 5px 0;padding:0 6px;text-align:right;"></div>
+      <button onclick="document.getElementById('row-${id}').remove();recalc();" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;line-height:1;padding:0 4px;" title="Remove">×</button>
+    </div>`;
+  document.getElementById('custom-rows').appendChild(row);
+  document.getElementById('add-name').value='';
+  document.getElementById('add-amount').value='';
+  recalc();
+});
+
+
+document.getElementById('actual-input').addEventListener('input',recalc);
+document.getElementById('wi-amount').addEventListener('input',()=>updateWhatIf(parseFloat(document.getElementById('actual-input').value)||0));
+document.addEventListener('input',e=>{
+  if(e.target.dataset.group&&['fixed-rows','save-rows','var-rows'].includes(e.target.dataset.group)){
+    rerenderSorted();
+  }
+  recalc();
+});
+['sav','sh','gen'].forEach(id=>document.getElementById(id+'-input').addEventListener('input',updatePots));
+</script>
+</body>
+</html>
